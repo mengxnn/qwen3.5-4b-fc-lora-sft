@@ -1,0 +1,187 @@
+{
+  "metrics": {
+    "model": "outputs/qwen3_5_4b_fc_r32_merged",
+    "pos_total": 174,
+    "neg_total": 26,
+    "strict_schema_valid_rate": 100.0,
+    "relaxed_schema_valid_rate": 100.0,
+    "tool_name_accuracy": 100.0,
+    "arg_exact_match": 93.1,
+    "neg_refusal_accuracy": 100.0,
+    "overall_exact_match": 94.0,
+    "error_breakdown": {
+      "arg_mismatch": 12
+    }
+  },
+  "sample_failures": [
+    {
+      "type": "arg_mismatch",
+      "query": "找找 2027 年 3 月 18 日关于 Kafka 消费延迟告警阈值调整的文档。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "2027年3月18日Kafka消费延迟告警阈值调整文档"
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2027-03-18 Kafka 消费延迟告警阈值调整\"}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "请检索 2026 年 12 月 18 日上海办公室年会的报销指引，给我 3 篇文档。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "2026年12月18日 上海办公室 年会报销指引",
+          "top_k": 3
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2026年12月18日上海办公室年会报销指引\", \"top_k\": 3}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "请检索 2027 年 1 月 15 日上海办公室的入职培训安排，最多给我 3 篇文档。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "2027年1月15日上海办公室入职培训安排",
+          "top_k": 3
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2027 年 1 月 15 日上海办公室入职培训安排\", \"top_k\": 3}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "给李女士预订西安酒店，入住日期是2027年3月12日，住7晚。",
+      "gold": {
+        "name": "book_hotel",
+        "arguments": {
+          "city": "西安",
+          "check_in": "2027-03-12",
+          "nights": 7
+        }
+      },
+      "pred": "{\"name\": \"book_hotel\", \"arguments\": {\"city\": \"西安\", \"check_in\": \"2027-03-12\", \"nights\": 7, \"guests\": 1}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "麻烦帮我找找陈晓在 2027 年 3 月 2 日整理的客户数据脱敏规范。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "陈晓 2027年3月2日 客户数据脱敏规范"
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"陈晓 2027 年 3 月 2 日 客户数据脱敏规范\"}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "想了解 Orion 服务在 2027 年 3 月 2 日的发布回滚方案，搜 20 篇相关文档。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "Orion 服务 2027年3月2日发布回滚方案",
+          "top_k": 20
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"Orion 服务 2027-03-02 发布回滚方案\", \"top_k\": 20}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "跨所有部门搜索 2026 年 12 月 8 日的供应商安全评估记录，只要最相关的 1 篇。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "2026年12月8日供应商安全评估记录",
+          "department": "all",
+          "top_k": 1
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2026 年 12 月 8 日 供应商安全评估记录\", \"department\": \"all\", \"top_k\": 1}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "麻烦在人力资源部的知识库中找找，2027年1月15日入职的新员工如何办理上海办公室门禁？",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "2027年1月15日入职新员工办理上海办公室门禁",
+          "department": "hr"
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2027年1月15日入职新员工上海办公室门禁办理\", \"department\": \"hr\"}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "工程部的知识库里有没有关于 Atlas 服务在 2027 年 1 月 18 日发生的数据库连接池故障的复盘？",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "Atlas 服务 2027 年 1 月 18 日数据库连接池故障复盘",
+          "department": "engineering"
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"Atlas 服务 2027-01-18 数据库连接池故障复盘\", \"department\": \"engineering\"}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "找找上海办公室新员工入职流程，返回 3 篇文档就好。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "上海办公室 新员工入职流程",
+          "top_k": 3
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"上海办公室新员工入职流程\", \"top_k\": 3}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "产品部的知识库里搜一下林晓负责的 Aurora 移动端无障碍设计指南，返回 10 条。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "林晓 Aurora 移动端无障碍设计指南",
+          "department": "product",
+          "top_k": 10
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"林晓负责的 Aurora 移动端无障碍设计指南\", \"department\": \"product\", \"top_k\": 10}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "记录一个 QA 缺陷：2027年3月15日的回归测试中，订单列表分页按钮失效。优先级中等。",
+      "gold": {
+        "name": "create_jira_ticket",
+        "arguments": {
+          "project": "QA",
+          "summary": "2027年3月15日的回归测试中，订单列表分页按钮失效",
+          "issue_type": "bug",
+          "priority": "medium"
+        }
+      },
+      "pred": "{\"name\": \"create_jira_ticket\", \"arguments\": {\"project\": \"QA\", \"summary\": \"2027年3月15日回归测试中订单列表分页按钮失效\", \"issue_type\": \"bug\", \"priority\": \"medium\"}}"
+    }
+  ],
+  "general_forgetting_check": [
+    {
+      "prompt": "请用两句话解释什么是 LoRA 微调，以及为什么它比全参数微调省显存。",
+      "response": "LoRA 微调通过训练少量可学习的低秩矩阵来调整模型参数，从而在保持模型结构不变的情况下实现个性化。由于只更新这些低秩矩阵，其参数量远小于全参数微调，因此能显著降低显存占用。"
+    },
+    {
+      "prompt": "用 Python 写一个函数判断给定字符串是否为回文串，忽略大小写和空格。",
+      "response": "```python\ndef is_palindrome(s: str) -> bool:\n    # 忽略大小写和空格，只保留字母和数字\n    cleaned = ''.join(char.lower() for char in s if char.isalnum())\n    return cleaned == cleaned[::-1]\n```\n\n示例：\n```python\nprint(is_palindrome(\"A man, a plan, a canal: Panama\"))  # True\nprint(is_palindrome(\"Hello, World!\"))                   # False\n```"
+    },
+    {
+      "prompt": "一个水池有进水管和出水管，单开进水管 6 小时注满，单开出水管 9 小时排空，两管同开几小时注满？请简述步骤。",
+      "response": "1. 进水管每小时注满水池的 $\\frac{1}{6}$，出水管每小时排空水池的 $\\frac{1}{9}$。\n2. 两管同开时，每小时净注水量为 $\\frac{1}{6} - \\frac{1}{9} = \\frac{3}{18} - \\frac{2}{18} = \\frac{1}{18}$。\n3. 注满整个水池需要 $1 \\div \\frac{1}{18} = 18$ 小时。"
+    },
+    {
+      "prompt": "把下面这句话改写得更正式、简洁：'我觉得这个方案整体还行，就是后面落地的成本可能稍微有点高，得再看看。'",
+      "response": "该方案整体可行，但后续落地成本可能偏高，需进一步评估。"
+    },
+    {
+      "prompt": "简要说明 HTTP 状态码 401 和 403 的区别。",
+      "response": "**401 未授权**：请求未携带有效的身份凭证，或凭证已过期。服务器通常会要求客户端重新认证。\n\n**403 禁止访问**：请求携带了有效的身份凭证，但当前用户没有权限访问该资源。服务器不会要求重新认证。"
+    }
+  ]
+}

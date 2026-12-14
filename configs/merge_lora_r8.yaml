@@ -1,0 +1,10 @@
+model_name_or_path: models/Qwen3.5-4B
+adapter_name_or_path: outputs/qwen3_5_4b_lora_r8/checkpoint-240
+template: qwen3_5_nothink
+finetuning_type: lora
+trust_remote_code: true
+
+export_dir: outputs/qwen3_5_4b_fc_r8_merged
+export_size: 5
+export_device: cpu
+export_legacy_format: false

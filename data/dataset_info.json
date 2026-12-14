@@ -1,0 +1,18 @@
+{
+  "fc_train": {
+    "file_name": "fc_train_sharegpt.json",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "conversations",
+      "system": "system"
+    }
+  },
+  "fc_val": {
+    "file_name": "fc_val_sharegpt.json",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "conversations",
+      "system": "system"
+    }
+  }
+}

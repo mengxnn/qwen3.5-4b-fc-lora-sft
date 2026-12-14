@@ -1,0 +1,209 @@
+{
+  "metrics": {
+    "model": "outputs/qwen3_5_4b_fc_r8_merged",
+    "pos_total": 174,
+    "neg_total": 26,
+    "strict_schema_valid_rate": 98.85,
+    "relaxed_schema_valid_rate": 98.85,
+    "tool_name_accuracy": 98.85,
+    "arg_exact_match": 92.53,
+    "neg_refusal_accuracy": 100.0,
+    "overall_exact_match": 93.5,
+    "error_breakdown": {
+      "arg_mismatch": 11,
+      "schema_validation_error": 1,
+      "json_parse_error": 1
+    }
+  },
+  "sample_failures": [
+    {
+      "type": "arg_mismatch",
+      "query": "找找 2027 年 3 月 18 日关于 Kafka 消费延迟告警阈值调整的文档。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "2027年3月18日Kafka消费延迟告警阈值调整文档"
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2027年3月18日 Kafka 消费延迟告警阈值调整\"}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "请检索 2026 年 12 月 18 日上海办公室年会的报销指引，给我 3 篇文档。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "2026年12月18日 上海办公室 年会报销指引",
+          "top_k": 3
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2026年12月18日 上海办公室年会 报销指引\", \"top_k\": 3}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "请检索 2027 年 1 月 15 日上海办公室的入职培训安排，最多给我 3 篇文档。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "2027年1月15日上海办公室入职培训安排",
+          "top_k": 3
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2027年1月15日 上海办公室 入职培训安排\", \"top_k\": 3}}"
+    },
+    {
+      "type": "schema_validation_error",
+      "query": "给李女士预订西安酒店，入住日期是2027年3月12日，住7晚。",
+      "gold": {
+        "name": "book_hotel",
+        "arguments": {
+          "city": "西安",
+          "check_in": "2027-03-12",
+          "nights": 7
+        }
+      },
+      "pred": "{\"name\": \"book_hotel\", \"arguments\": {\"city\": \"西安\", \"check_in\": \"2027-03-12\", \"nights\": 7, \"guests\": 1, \"name\": \"李女士\"}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "麻烦帮我找找陈晓在 2027 年 3 月 2 日整理的客户数据脱敏规范。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "陈晓 2027年3月2日 客户数据脱敏规范"
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"陈晓 2027 年 3 月 2 日 客户数据脱敏规范\"}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "想了解 Orion 服务在 2027 年 3 月 2 日的发布回滚方案，搜 20 篇相关文档。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "Orion 服务 2027年3月2日发布回滚方案",
+          "top_k": 20
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"Orion 服务 2027-03-02 发布回滚方案\", \"top_k\": 20}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "跨所有部门搜索 2026 年 12 月 8 日的供应商安全评估记录，只要最相关的 1 篇。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "2026年12月8日供应商安全评估记录",
+          "department": "all",
+          "top_k": 1
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2026 年 12 月 8 日 供应商安全评估记录\", \"department\": \"all\", \"top_k\": 1}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "安排一场“产品路线图评审”，时间是2026年12月18日14:30，开一个半小时。参会人有林雨、周哲和陈曦，地点在上海办公室的梧桐会议室。",
+      "gold": {
+        "name": "create_calendar_event",
+        "arguments": {
+          "title": "产品路线图评审",
+          "start_time": "2026-12-18 14:30",
+          "duration_minutes": 90,
+          "attendees": [
+            "林雨",
+            "周哲",
+            "陈曦"
+          ],
+          "location": "上海办公室的梧桐会议室"
+        }
+      },
+      "pred": "{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"产品路线图评审\", \"start_time\": \"2026-12-18 14:30\", \"duration_minutes\": 90, \"attendees\": [\"林雨\", \"周哲\", \"陈曦\"], \"location\": \"上海办公室梧桐会议室\"}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "把「2027年1月9日に京都で会いましょう。」译为中文。",
+      "gold": {
+        "name": "translate_text",
+        "arguments": {
+          "text": "2027年1月9日に京都で会いましょう。",
+          "target_lang": "zh"
+        }
+      },
+      "pred": "{\"name\": \"translate_text\", \"arguments\": {\"text\": \"2027年1月9日に会いましょう。\", \"target_lang\": \"zh\"}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "找找上海办公室新员工入职流程，返回 3 篇文档就好。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "上海办公室 新员工入职流程",
+          "top_k": 3
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"上海办公室新员工入职流程\", \"top_k\": 3}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "产品部的知识库里搜一下林晓负责的 Aurora 移动端无障碍设计指南，返回 10 条。",
+      "gold": {
+        "name": "search_knowledge_base",
+        "arguments": {
+          "query": "林晓 Aurora 移动端无障碍设计指南",
+          "department": "product",
+          "top_k": 10
+        }
+      },
+      "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"林晓负责的 Aurora 移动端无障碍设计指南\", \"department\": \"product\", \"top_k\": 10}}"
+    },
+    {
+      "type": "arg_mismatch",
+      "query": "在 ops_db 里查 service_metrics：筛选 2027-02-08 当天 service_name 为 payment-api 的数据，按记录时间 recorded_at 降序返回 recorded_at 和 latency_ms；工具返回上限设为 50。recorded_at 是时间戳。",
+      "gold": {
+        "name": "run_readonly_sql",
+        "arguments": {
+          "database": "ops_db",
+          "sql": "SELECT recorded_at, latency_ms FROM service_metrics WHERE service_name = 'payment-api' AND recorded_at >= '2027-02-08 00:00:00' AND recorded_at < '2027-02-09 00:00:00' ORDER BY recorded_at DESC",
+          "limit": 50
+        }
+      },
+      "pred": "{\"name\": \"run_readonly_sql\", \"arguments\": {\"database\": \"ops_db\", \"sql\": \"SELECT recorded_at, latency_ms FROM service_metrics WHERE recorded_at >= '2027-02-08 00:00:00' AND recorded_at < '2027-02-09 00:00:00' AND service_name = 'payment-api' ORDER BY recorded_at DESC\", \"limit\": 50}}"
+    },
+    {
+      "type": "json_parse_error",
+      "query": "记录一个 QA 缺陷：2027年3月15日的回归测试中，订单列表分页按钮失效。优先级中等。",
+      "gold": {
+        "name": "create_jira_ticket",
+        "arguments": {
+          "project": "QA",
+          "summary": "2027年3月15日的回归测试中，订单列表分页按钮失效",
+          "issue_type": "bug",
+          "priority": "medium"
+        }
+      },
+      "pred": "请问要在哪个 Jira 项目中创建这条工单？"
+    }
+  ],
+  "general_forgetting_check": [
+    {
+      "prompt": "请用两句话解释什么是 LoRA 微调，以及为什么它比全参数微调省显存。",
+      "response": "LoRA 微调通过冻结预训练模型的大部分参数，仅训练少量可学习的低秩分解矩阵来适配特定任务。由于只更新少量参数，LoRA 在训练时所需的显存通常远低于需要更新全部参数的全参数微调。"
+    },
+    {
+      "prompt": "用 Python 写一个函数判断给定字符串是否为回文串，忽略大小写和空格。",
+      "response": "```python\ndef is_palindrome(s: str) -> bool:\n    # 过滤掉空格，并统一转换为小写\n    cleaned = ''.join(c.lower() for c in s if c.isalnum())\n    return cleaned == cleaned[::-1]\n```\n\n**示例：**\n```python\nprint(is_palindrome(\"A man, a plan, a canal: Panama\"))  # True\nprint(is_palindrome(\"Hello, World!\"))                   # False\nprint(is_palindrome(\"racecar\"))                         # True\n```"
+    },
+    {
+      "prompt": "一个水池有进水管和出水管，单开进水管 6 小时注满，单开出水管 9 小时排空，两管同开几小时注满？请简述步骤。",
+      "response": "这是一个典型的工程问题。我们可以将水池的总容量看作单位“1”。\n\n**步骤如下：**\n\n1.  **计算进水管的工作效率：**\n    进水管 6 小时注满，所以每小时注水 $\\frac{1}{6}$。\n2.  **计算出水管的工作效率：**\n    出水管 9 小时排空，所以每小时排水 $\\frac{1}{9}$。\n3.  **计算两管同开时的净注水效率：**\n    每小时净注水量 = 进水管效率 - 出水管效率 = $\\frac{1}{6} - \\frac{1}{9}$。\n    通分计算：$\\frac{3}{18} - \\frac{2}{18} = \\frac{1}{18}$。\n4.  **计算所需时间：**\n    所需时间 = 总工作量 ÷ 净注水效率 = $1 \\div \\frac{1}{18} = 18$ 小时。\n\n**结论：**\n两管同开需要 **18 小时** 注满水池。"
+    },
+    {
+      "prompt": "把下面这句话改写得更正式、简洁：'我觉得这个方案整体还行，就是后面落地的成本可能稍微有点高，得再看看。'",
+      "response": "该方案整体可行，但后续落地成本较高，需进一步评估。"
+    },
+    {
+      "prompt": "简要说明 HTTP 状态码 401 和 403 的区别。",
+      "response": "HTTP 状态码 **401** 和 **403** 都表示请求未获授权，但原因不同：\n\n- **401 Unauthorized**：请求未提供有效的身份认证，或认证信息无效。服务器希望客户端重新提供认证信息。\n- **403 Forbidden**：请求已提供认证，但当前用户没有权限访问该资源。"
+    }
+  ]
+}
