@@ -6,18 +6,21 @@
     "strict_schema_valid_rate": 98.85,
     "relaxed_schema_valid_rate": 98.85,
     "tool_name_accuracy": 98.85,
-    "arg_exact_match": 92.53,
+    "arg_exact_match_raw": 92.53,
+    "arg_exact_match_norm": 95.98,
     "neg_refusal_accuracy": 100.0,
-    "overall_exact_match": 93.5,
+    "overall_exact_match_raw": 93.5,
+    "overall_exact_match_norm": 96.5,
     "error_breakdown": {
-      "arg_mismatch": 11,
+      "arg_mismatch_semantic": 5,
+      "arg_mismatch_format_only": 6,
       "schema_validation_error": 1,
       "json_parse_error": 1
     }
   },
   "sample_failures": [
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_semantic",
       "query": "找找 2027 年 3 月 18 日关于 Kafka 消费延迟告警阈值调整的文档。",
       "gold": {
         "name": "search_knowledge_base",
@@ -28,7 +31,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2027年3月18日 Kafka 消费延迟告警阈值调整\"}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_format_only",
       "query": "请检索 2026 年 12 月 18 日上海办公室年会的报销指引，给我 3 篇文档。",
       "gold": {
         "name": "search_knowledge_base",
@@ -40,7 +43,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2026年12月18日 上海办公室年会 报销指引\", \"top_k\": 3}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_format_only",
       "query": "请检索 2027 年 1 月 15 日上海办公室的入职培训安排，最多给我 3 篇文档。",
       "gold": {
         "name": "search_knowledge_base",
@@ -65,7 +68,7 @@
       "pred": "{\"name\": \"book_hotel\", \"arguments\": {\"city\": \"西安\", \"check_in\": \"2027-03-12\", \"nights\": 7, \"guests\": 1, \"name\": \"李女士\"}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_format_only",
       "query": "麻烦帮我找找陈晓在 2027 年 3 月 2 日整理的客户数据脱敏规范。",
       "gold": {
         "name": "search_knowledge_base",
@@ -76,7 +79,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"陈晓 2027 年 3 月 2 日 客户数据脱敏规范\"}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_format_only",
       "query": "想了解 Orion 服务在 2027 年 3 月 2 日的发布回滚方案，搜 20 篇相关文档。",
       "gold": {
         "name": "search_knowledge_base",
@@ -88,7 +91,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"Orion 服务 2027-03-02 发布回滚方案\", \"top_k\": 20}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_format_only",
       "query": "跨所有部门搜索 2026 年 12 月 8 日的供应商安全评估记录，只要最相关的 1 篇。",
       "gold": {
         "name": "search_knowledge_base",
@@ -101,7 +104,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2026 年 12 月 8 日 供应商安全评估记录\", \"department\": \"all\", \"top_k\": 1}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_semantic",
       "query": "安排一场“产品路线图评审”，时间是2026年12月18日14:30，开一个半小时。参会人有林雨、周哲和陈曦，地点在上海办公室的梧桐会议室。",
       "gold": {
         "name": "create_calendar_event",
@@ -120,7 +123,7 @@
       "pred": "{\"name\": \"create_calendar_event\", \"arguments\": {\"title\": \"产品路线图评审\", \"start_time\": \"2026-12-18 14:30\", \"duration_minutes\": 90, \"attendees\": [\"林雨\", \"周哲\", \"陈曦\"], \"location\": \"上海办公室梧桐会议室\"}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_semantic",
       "query": "把「2027年1月9日に京都で会いましょう。」译为中文。",
       "gold": {
         "name": "translate_text",
@@ -132,7 +135,7 @@
       "pred": "{\"name\": \"translate_text\", \"arguments\": {\"text\": \"2027年1月9日に会いましょう。\", \"target_lang\": \"zh\"}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_format_only",
       "query": "找找上海办公室新员工入职流程，返回 3 篇文档就好。",
       "gold": {
         "name": "search_knowledge_base",
@@ -144,7 +147,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"上海办公室新员工入职流程\", \"top_k\": 3}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_semantic",
       "query": "产品部的知识库里搜一下林晓负责的 Aurora 移动端无障碍设计指南，返回 10 条。",
       "gold": {
         "name": "search_knowledge_base",
@@ -157,7 +160,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"林晓负责的 Aurora 移动端无障碍设计指南\", \"department\": \"product\", \"top_k\": 10}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_semantic",
       "query": "在 ops_db 里查 service_metrics：筛选 2027-02-08 当天 service_name 为 payment-api 的数据，按记录时间 recorded_at 降序返回 recorded_at 和 latency_ms；工具返回上限设为 50。recorded_at 是时间戳。",
       "gold": {
         "name": "run_readonly_sql",

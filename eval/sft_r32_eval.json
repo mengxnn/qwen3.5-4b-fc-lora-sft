@@ -6,16 +6,19 @@
     "strict_schema_valid_rate": 100.0,
     "relaxed_schema_valid_rate": 100.0,
     "tool_name_accuracy": 100.0,
-    "arg_exact_match": 93.1,
+    "arg_exact_match_raw": 93.1,
+    "arg_exact_match_norm": 97.13,
     "neg_refusal_accuracy": 100.0,
-    "overall_exact_match": 94.0,
+    "overall_exact_match_raw": 94.0,
+    "overall_exact_match_norm": 97.5,
     "error_breakdown": {
-      "arg_mismatch": 12
+      "arg_mismatch_semantic": 5,
+      "arg_mismatch_format_only": 7
     }
   },
   "sample_failures": [
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_semantic",
       "query": "找找 2027 年 3 月 18 日关于 Kafka 消费延迟告警阈值调整的文档。",
       "gold": {
         "name": "search_knowledge_base",
@@ -26,7 +29,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2027-03-18 Kafka 消费延迟告警阈值调整\"}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_format_only",
       "query": "请检索 2026 年 12 月 18 日上海办公室年会的报销指引，给我 3 篇文档。",
       "gold": {
         "name": "search_knowledge_base",
@@ -38,7 +41,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2026年12月18日上海办公室年会报销指引\", \"top_k\": 3}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_format_only",
       "query": "请检索 2027 年 1 月 15 日上海办公室的入职培训安排，最多给我 3 篇文档。",
       "gold": {
         "name": "search_knowledge_base",
@@ -50,7 +53,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2027 年 1 月 15 日上海办公室入职培训安排\", \"top_k\": 3}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_semantic",
       "query": "给李女士预订西安酒店，入住日期是2027年3月12日，住7晚。",
       "gold": {
         "name": "book_hotel",
@@ -63,7 +66,7 @@
       "pred": "{\"name\": \"book_hotel\", \"arguments\": {\"city\": \"西安\", \"check_in\": \"2027-03-12\", \"nights\": 7, \"guests\": 1}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_format_only",
       "query": "麻烦帮我找找陈晓在 2027 年 3 月 2 日整理的客户数据脱敏规范。",
       "gold": {
         "name": "search_knowledge_base",
@@ -74,7 +77,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"陈晓 2027 年 3 月 2 日 客户数据脱敏规范\"}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_format_only",
       "query": "想了解 Orion 服务在 2027 年 3 月 2 日的发布回滚方案，搜 20 篇相关文档。",
       "gold": {
         "name": "search_knowledge_base",
@@ -86,7 +89,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"Orion 服务 2027-03-02 发布回滚方案\", \"top_k\": 20}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_format_only",
       "query": "跨所有部门搜索 2026 年 12 月 8 日的供应商安全评估记录，只要最相关的 1 篇。",
       "gold": {
         "name": "search_knowledge_base",
@@ -99,7 +102,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2026 年 12 月 8 日 供应商安全评估记录\", \"department\": \"all\", \"top_k\": 1}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_semantic",
       "query": "麻烦在人力资源部的知识库中找找，2027年1月15日入职的新员工如何办理上海办公室门禁？",
       "gold": {
         "name": "search_knowledge_base",
@@ -111,7 +114,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"2027年1月15日入职新员工上海办公室门禁办理\", \"department\": \"hr\"}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_format_only",
       "query": "工程部的知识库里有没有关于 Atlas 服务在 2027 年 1 月 18 日发生的数据库连接池故障的复盘？",
       "gold": {
         "name": "search_knowledge_base",
@@ -123,7 +126,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"Atlas 服务 2027-01-18 数据库连接池故障复盘\", \"department\": \"engineering\"}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_format_only",
       "query": "找找上海办公室新员工入职流程，返回 3 篇文档就好。",
       "gold": {
         "name": "search_knowledge_base",
@@ -135,7 +138,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"上海办公室新员工入职流程\", \"top_k\": 3}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_semantic",
       "query": "产品部的知识库里搜一下林晓负责的 Aurora 移动端无障碍设计指南，返回 10 条。",
       "gold": {
         "name": "search_knowledge_base",
@@ -148,7 +151,7 @@
       "pred": "{\"name\": \"search_knowledge_base\", \"arguments\": {\"query\": \"林晓负责的 Aurora 移动端无障碍设计指南\", \"department\": \"product\", \"top_k\": 10}}"
     },
     {
-      "type": "arg_mismatch",
+      "type": "arg_mismatch_semantic",
       "query": "记录一个 QA 缺陷：2027年3月15日的回归测试中，订单列表分页按钮失效。优先级中等。",
       "gold": {
         "name": "create_jira_ticket",

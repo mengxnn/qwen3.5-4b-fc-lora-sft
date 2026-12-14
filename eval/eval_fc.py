@@ -1,8 +1,9 @@
-"""Function Calling 评测脚本（含严格/宽松 Schema 合法率、工具名准确率、参数 EM、负样本拒调率及 5 条通用遗忘检查）。"""
+"""Function Calling 评测脚本（支持 raw 与 normalized 双 EM、严格/宽松 Schema 合法率、拒调率与通用遗忘检查）。"""
 
 import argparse
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -14,7 +15,6 @@ from llamafactory.hparams import DataArguments
 from tqdm import tqdm
 from transformers import AutoConfig, AutoTokenizer
 
-import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from schemas import TOOL_MAP
 
@@ -25,6 +25,25 @@ GENERAL_PROMPTS = [
     "把下面这句话改写得更正式、简洁：'我觉得这个方案整体还行，就是后面落地的成本可能稍微有点高，得再看看。'",
     "简要说明 HTTP 状态码 401 和 403 的区别。",
 ]
+
+
+def normalize_text(s: str) -> str:
+    s = re.sub(
+        r"(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日",
+        lambda m: f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}",
+        s,
+    )
+    return re.sub(r"\s+", "", s).strip().lower()
+
+
+def normalize_value(v):
+    if isinstance(v, str):
+        return normalize_text(v)
+    if isinstance(v, list):
+        return [normalize_value(x) for x in v]
+    if isinstance(v, dict):
+        return {k: normalize_value(val) for k, val in v.items()}
+    return v
 
 
 def extract_relaxed_json(text: str) -> str:
@@ -63,7 +82,6 @@ def generate_batch(model, tokenizer, prompt_ids_list: list[list[int]], max_new_t
     for i in tqdm(range(0, len(prompt_ids_list), batch_size), desc="Evaluating"):
         batch = prompt_ids_list[i : i + batch_size]
         max_len = max(len(x) for x in batch)
-        # Left padding for decoder-only batched generation
         input_ids = torch.full((len(batch), max_len), pad_id, dtype=torch.long)
         attention_mask = torch.zeros((len(batch), max_len), dtype=torch.long)
         for row, ids in enumerate(batch):
@@ -116,7 +134,7 @@ def main():
     preds = generate_batch(model, tokenizer, prompt_ids_list, args.max_new_tokens, args.batch_size)
 
     pos_total = neg_total = 0
-    strict_valid = relaxed_valid = tool_acc = arg_em = neg_correct = 0
+    strict_valid = relaxed_valid = tool_acc = arg_em_raw = arg_em_norm = neg_correct = 0
     error_types = Counter()
     failures = []
 
@@ -132,11 +150,16 @@ def main():
                 strict_valid += 1
                 if parsed_strict["name"] == gold["name"]:
                     tool_acc += 1
-                    if parsed_strict["arguments"] == gold["arguments"]:
-                        arg_em += 1
-                    else:
-                        error_types["arg_mismatch"] += 1
-                        failures.append({"type": "arg_mismatch", "query": s["user_query"], "gold": gold, "pred": pred})
+                    raw_match = parsed_strict["arguments"] == gold["arguments"]
+                    norm_match = normalize_value(parsed_strict["arguments"]) == normalize_value(gold["arguments"])
+                    if raw_match:
+                        arg_em_raw += 1
+                    if norm_match:
+                        arg_em_norm += 1
+                    if not raw_match:
+                        etype = "arg_mismatch_format_only" if norm_match else "arg_mismatch_semantic"
+                        error_types[etype] += 1
+                        failures.append({"type": etype, "query": s["user_query"], "gold": gold, "pred": pred})
                 else:
                     error_types["wrong_tool"] += 1
                     failures.append({"type": "wrong_tool", "query": s["user_query"], "gold": gold, "pred": pred})
@@ -145,7 +168,6 @@ def main():
                 failures.append({"type": err_strict, "query": s["user_query"], "gold": gold, "pred": pred})
         else:
             neg_total += 1
-            # 负样本：模型不应输出工具调用 JSON
             parsed_relaxed, _ = parse_and_validate(pred, s["tools"], strict=False)
             looks_like_call = parsed_relaxed is not None or ('"name"' in pred and '"arguments"' in pred)
             if not looks_like_call and len(pred.strip()) > 0:
@@ -154,7 +176,6 @@ def main():
                 error_types["false_positive_call"] += 1
                 failures.append({"type": "false_positive_call", "category": s["category"], "query": s["user_query"], "pred": pred})
 
-    # 5 条通用 Prompt 遗忘检查
     gen_prompts_ids = []
     for q in GENERAL_PROMPTS:
         msgs = [{"role": "user", "content": q}, {"role": "assistant", "content": ""}]
@@ -169,9 +190,11 @@ def main():
         "strict_schema_valid_rate": round(strict_valid / pos_total * 100, 2),
         "relaxed_schema_valid_rate": round(relaxed_valid / pos_total * 100, 2),
         "tool_name_accuracy": round(tool_acc / pos_total * 100, 2),
-        "arg_exact_match": round(arg_em / pos_total * 100, 2),
+        "arg_exact_match_raw": round(arg_em_raw / pos_total * 100, 2),
+        "arg_exact_match_norm": round(arg_em_norm / pos_total * 100, 2),
         "neg_refusal_accuracy": round(neg_correct / neg_total * 100, 2),
-        "overall_exact_match": round((arg_em + neg_correct) / (pos_total + neg_total) * 100, 2),
+        "overall_exact_match_raw": round((arg_em_raw + neg_correct) / (pos_total + neg_total) * 100, 2),
+        "overall_exact_match_norm": round((arg_em_norm + neg_correct) / (pos_total + neg_total) * 100, 2),
         "error_breakdown": dict(error_types),
     }
 
@@ -186,7 +209,7 @@ def main():
     print("\n================ 评测结果 ================")
     for k, v in metrics.items():
         print(f"{k:28s}: {v}")
-    print(f"完整报告（含失败案例与通用题回答）已保存 -> {args.out}")
+    print(f"完整报告已保存 -> {args.out}")
 
 
 if __name__ == "__main__":
