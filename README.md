@@ -29,7 +29,3 @@
   3. *Base 负样本误调（Base 占 8/26，SFT 后清零）*：未微调模型在缺必填参或超边界请求下强行编造参数调用工具。
 * **灾难性遗忘检查**：在 5 条通用 Prompt（LoRA 原理、Python 回文代码、工程数学题、公文改写、HTTP 401/403 辨析）上对比 Base 与 SFT 输出，微调后回答准确简洁、无 JSON 格式污染，未观察到明显通用能力退化。
 
-## 6. 简历参考写法（可直接精简使用）
-> **基于 LoRA SFT 的端侧 Function Calling 能力微调（Qwen3.5-4B）**
-> * 设计 15 个多类型工具 JSON Schema 与 3 类负样本拒调场景，构建并清洗 2,138 条分层数据集；基于 LLaMA-Factory 验证 `qwen3_5_nothink` 模板与 SFT Loss Mask，在单卡 4080S 完成 `bf16` 全线性层 LoRA SFT 与 `r=8/32` 消融。
-> * 通过 `eval_loss` 曲线识别 Epoch 2 后过拟合并实施早停 Merge；200 条独立测试集上 Strict JSON Schema 合法率由 **0% → 100%**，负样本拒调准确率由 **69.2% → 100%**，综合 Exact Match 达 **94.0%**，且 5 类通用探针验证无明显灾难性遗忘。
