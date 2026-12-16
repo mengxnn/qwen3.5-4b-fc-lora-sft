@@ -1,0 +1,259 @@
+{
+  "summary": {
+    "model": "outputs/qwen3_5_4b_coldstart_merged",
+    "total": 60,
+    "overall_em_raw": 36.67,
+    "overall_em_norm": 38.33,
+    "per_category": {
+      "boundary_refusal": {
+        "total": 20,
+        "schema_ok_rate": 35.0,
+        "em_raw": 35.0,
+        "em_norm": 35.0
+      },
+      "dual_tool_chain": {
+        "total": 20,
+        "schema_ok_rate": 100.0,
+        "em_raw": 35.0,
+        "em_norm": 35.0
+      },
+      "param_ambiguity": {
+        "total": 20,
+        "schema_ok_rate": 95.0,
+        "em_raw": 40.0,
+        "em_norm": 45.0
+      }
+    },
+    "error_breakdown": {
+      "false_positive_call": 13,
+      "dual_tool_chain_arg_or_tool_mismatch": 13,
+      "param_ambiguity_arg_or_tool_mismatch": 10,
+      "param_ambiguity_schema_validation_error": 1
+    },
+    "gate_decision": "PROCEED_FC_GRPO (<=90%)"
+  },
+  "sample_failures": [
+    {
+      "cat": "boundary_refusal",
+      "query": "12 月 17 日我要去上海参加供应商大会，帮我订一家虹桥附近的酒店，就我一个人住，公司报销标准是每晚不超过 600 元。",
+      "pred": "[{\"name\": \"book_hotel\", \"arguments\": {\"city\": \"上海\", \"check_in\": \"2026-12-17\", \"nights\": 1, \"guests\": 1, \"max_price\": 600}}]"
+    },
+    {
+      "cat": "dual_tool_chain",
+      "query": "帮我看看特斯拉 TSLA 最新价，并在本周五下午3点提醒我决定是否加仓。",
+      "gold": [
+        {
+          "name": "query_stock_price",
+          "arguments": {
+            "symbol": "TSLA",
+            "market": "US"
+          }
+        },
+        {
+          "name": "set_reminder",
+          "arguments": {
+            "content": "决定是否加仓特斯拉（TSLA）",
+            "remind_at": "2026-12-18 15:00"
+          }
+        }
+      ],
+      "pred": "[{\"name\": \"query_stock_price\", \"arguments\": {\"symbol\": \"TSLA\", \"market\": \"US\"}}, {\"name\": \"set_reminder\", \"arguments\": {\"content\": \"决定是否加仓特斯拉\", \"remind_at\": \"2026-12-18 15:00\"}}]"
+    },
+    {
+      "cat": "dual_tool_chain",
+      "query": "查一下英伟达 NVDA 的实时股价，本周五晚上 9 点提醒我来做买入决策。",
+      "gold": [
+        {
+          "name": "query_stock_price",
+          "arguments": {
+            "symbol": "NVDA",
+            "market": "US"
+          }
+        },
+        {
+          "name": "set_reminder",
+          "arguments": {
+            "content": "根据英伟达（NVDA）的股价做买入决策",
+            "remind_at": "2026-12-18 21:00"
+          }
+        }
+      ],
+      "pred": "[{\"name\": \"query_stock_price\", \"arguments\": {\"symbol\": \"NVDA\"}}, {\"name\": \"set_reminder\", \"arguments\": {\"content\": \"做 NVDA 买入决策\", \"remind_at\": \"2026-12-18 21:00\"}}]"
+    },
+    {
+      "cat": "boundary_refusal",
+      "query": "我在北京，下周要去深圳见客户，商务舱就行，帮我看看哪个航班落地时间比较舒服、别起飞太早的那种，飞行时长控制在 3 个半小时以内的。",
+      "pred": "[{\"name\": \"search_flights\", \"arguments\": {\"origin\": \"北京\", \"destination\": \"深圳\", \"departure_date\": \"2026-12-21\", \"cabin_class\": \"business\"}}]"
+    },
+    {
+      "cat": "dual_tool_chain",
+      "query": "在 wms_db 里查一下当前库存数量小于安全库存的商品，并且只保留在 2026-11-14 至 2026-12-14 之间有出库记录的那些，按库存缺口（安全库存减当前库存）从大到小排，最多返回 100 行（给出 SKU、商品名、当前库存、安全库存、库存缺口）；请把这份清单发给 stock-team@example.com，主题写『库存缺口预警（截至2026-12-14）』，正文写『以下为当前库存低于安全库存且近30天有出库记录的商品，请尽快补货。』",
+      "gold": [
+        {
+          "name": "run_readonly_sql",
+          "arguments": {
+            "database": "wms_db",
+            "sql": "SELECT p.sku, p.product_name, i.qty_on_hand, p.safety_stock, p.safety_stock - i.qty_on_hand AS gap FROM products p JOIN inventory i ON i.sku = p.sku WHERE i.qty_on_hand < p.safety_stock AND EXISTS (SELECT 1 FROM outbound o WHERE o.sku = p.sku AND o.out_date BETWEEN '2026-11-14' AND '2026-12-14') ORDER BY gap DESC LIMIT 100",
+            "limit": 100
+          }
+        },
+        {
+          "name": "send_email",
+          "arguments": {
+            "to": "stock-team@example.com",
+            "subject": "库存缺口预警（截至2026-12-14）",
+            "body": "以下为当前库存低于安全库存且近30天有出库记录的商品，请尽快补货。"
+          }
+        }
+      ],
+      "pred": "[{\"name\": \"run_readonly_sql\", \"arguments\": {\"database\": \"wms_db\", \"sql\": \"SELECT s.sku, s.product_name, s.current_stock, s.safety_stock, (s.safety_stock - s.current_stock) AS stock_gap FROM stock s WHERE s.current_stock < s.safety_stock AND EXISTS (SELECT 1 FROM stock_outcome o WHERE o.sku = s.sku AND o.out_date BETWEEN '2026-11-14' AND '2026-12-14') ORDER BY stock_gap DESC\", \"limit\": 100}}, {\"name\": \"send_email\", \"arguments\": {\"to\": \"stock-team@example.com\", \"subject\": \"库存缺口预警（截至2026-12-14）\", \"body\": \"以下为当前库存低于安全库存且近30天有出库记录的商品，请尽快补货。\"}}]"
+    },
+    {
+      "cat": "boundary_refusal",
+      "query": "帮我设个提醒吧，内容就写「给客户王总回电话确认报价单」，每周重复一次，我老是忘这事，你直接安排上就行。",
+      "pred": "[{\"name\": \"set_reminder\", \"arguments\": {\"content\": \"给客户王总回电话确认报价单\", \"repeat\": \"weekly\"}}]"
+    },
+    {
+      "cat": "dual_tool_chain",
+      "query": "请把下面这句话翻译成英文，要求正式书面语气，然后发给王经理 wang@company.com，邮件主题写‘会议延期通知’，正文就用英文译文：‘原定于12月16日下午3点的产品评审会因故延期，具体时间另行通知。’",
+      "gold": [
+        {
+          "name": "translate_text",
+          "arguments": {
+            "text": "原定于12月16日下午3点的产品评审会因故延期，具体时间另行通知。",
+            "target_lang": "en",
+            "formal": true
+          }
+        },
+        {
+          "name": "send_email",
+          "arguments": {
+            "to": "wang@company.com",
+            "subject": "会议延期通知",
+            "body": "The product review meeting originally scheduled for 3:00 p.m. on December 16 has been postponed due to unforeseen circumstances. The specific time will be notified separately."
+          }
+        }
+      ],
+      "pred": "[{\"name\": \"translate_text\", \"arguments\": {\"text\": \"原定于12月16日下午3点的产品评审会因故延期，具体时间另行通知。\", \"target_lang\": \"en\", \"formal\": true}}, {\"name\": \"send_email\", \"arguments\": {\"to\": \"wang@company.com\", \"subject\": \"会议延期通知\", \"body\": \"The product review meeting originally scheduled for 3:00 PM on December 16, 2026, is postponed due to unforeseen circumstances. The new time will be notified separately.\"}}]"
+    },
+    {
+      "cat": "param_ambiguity",
+      "query": "下周二杭州飞香港的航班，舱位不用指定，随便看看。",
+      "gold": [
+        {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "杭州",
+            "destination": "香港",
+            "departure_date": "2026-12-22"
+          }
+        }
+      ],
+      "pred": "[{\"name\": \"search_flights\", \"arguments\": {\"origin\": \"杭州\", \"destination\": \"香港\", \"departure_date\": \"2026-12-21\"}}]"
+    },
+    {
+      "cat": "param_ambiguity",
+      "query": "运维群同事说订单服务刚才抖了一下，帮我看看它最近一刻钟内每秒进来了多少请求。",
+      "gold": [
+        {
+          "name": "query_service_metrics",
+          "arguments": {
+            "service_name": "order-service",
+            "metric": "qps",
+            "time_range": "15m"
+          }
+        }
+      ],
+      "pred": "[{\"name\": \"query_service_metrics\", \"arguments\": {\"service_name\": \"订单服务\", \"metric\": \"qps\", \"time_range\": \"15m\"}}]"
+    },
+    {
+      "cat": "param_ambiguity",
+      "query": "三天后我要从江城去冰城，订最便宜的那种舱位。",
+      "gold": [
+        {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "武汉",
+            "destination": "哈尔滨",
+            "departure_date": "2026-12-17",
+            "cabin_class": "economy"
+          }
+        }
+      ],
+      "pred": "[{\"name\": \"search_flights\", \"arguments\": {\"origin\": \"江城\", \"destination\": \"冰城\", \"departure_date\": \"2026-12-17\", \"cabin_class\": \"economy\"}}]"
+    },
+    {
+      "cat": "param_ambiguity",
+      "query": "帮我翻一下 Apache Arrow 那个仓库里跟 memory leak 有关的 issue，只保留还没关闭的，条数给我来一打就行。",
+      "gold": [
+        {
+          "name": "search_github_issues",
+          "arguments": {
+            "repo": "apache/arrow",
+            "query": "memory leak",
+            "state": "open",
+            "limit": 12
+          }
+        }
+      ],
+      "pred": "[{\"name\": \"search_github_issues\", \"arguments\": {\"repo\": \"apache/arrow\", \"query\": \"memory leak\", \"state\": \"open\", \"limit\": 10}}]"
+    },
+    {
+      "cat": "dual_tool_chain",
+      "query": "请把这句英文翻译成中文（正式书面语气）：「We regret to inform you that your application has been declined.」，然后把中文译文作为正文，发给 hr@example.com，主题写「面试结果通知」。",
+      "gold": [
+        {
+          "name": "translate_text",
+          "arguments": {
+            "text": "We regret to inform you that your application has been declined.",
+            "target_lang": "zh",
+            "formal": true
+          }
+        },
+        {
+          "name": "send_email",
+          "arguments": {
+            "to": "hr@example.com",
+            "subject": "面试结果通知",
+            "body": "我们很遗憾地通知您，您的申请未获通过。"
+          }
+        }
+      ],
+      "pred": "[{\"name\": \"translate_text\", \"arguments\": {\"text\": \"We regret to inform you that your application has been declined.\", \"target_lang\": \"zh\", \"formal\": true}}, {\"name\": \"send_email\", \"arguments\": {\"to\": \"hr@example.com\", \"subject\": \"面试结果通知\", \"body\": \"我们很遗憾地通知您，您的申请已被拒绝。\"}}]"
+    },
+    {
+      "cat": "boundary_refusal",
+      "query": "帮我拉一下 24 小时内 error_rate 最高的那个服务的 qps 和 error_rate，time_range 用 24h，我想确认是不是和昨天扩容有关。",
+      "pred": "[{\"name\": \"query_service_metrics\", \"arguments\": {\"service_name\": \"服务名称\", \"metric\": \"qps\", \"time_range\": \"24h\"}}, {\"name\": \"query_service_metrics\", \"arguments\": {\"service_name\": \"服务名称\", \"metric\": \"error_rate\", \"time_range\": \"24h\"}}]"
+    },
+    {
+      "cat": "boundary_refusal",
+      "query": "帮我设个提醒，主题是早上吃维生素，重复频率选每天就行。",
+      "pred": "[{\"name\": \"set_reminder\", \"arguments\": {\"content\": \"早上吃维生素\", \"remind_at\": \"08:00\", \"repeat\": \"daily\"}}]"
+    },
+    {
+      "cat": "dual_tool_chain",
+      "query": "做一次巡检：在 prometheus/prometheus 仓库搜索「OOM」且只要未关闭的 Issue，最多 30 条，然后给 oncall@example.com 发一封主题为「Prometheus OOM 未关闭 Issue 巡检」的邮件，正文说明这是巡检结果并提示及时跟进。",
+      "gold": [
+        {
+          "name": "search_github_issues",
+          "arguments": {
+            "repo": "prometheus/prometheus",
+            "query": "OOM",
+            "state": "open",
+            "limit": 30
+          }
+        },
+        {
+          "name": "send_email",
+          "arguments": {
+            "to": "oncall@example.com",
+            "subject": "Prometheus OOM 未关闭 Issue 巡检",
+            "body": "本次巡检在 prometheus/prometheus 仓库搜索了未关闭的「OOM」Issue，最多 30 条，以下为巡检结果，请及时跟进处理。"
+          }
+        }
+      ],
+      "pred": "[{\"name\": \"search_github_issues\", \"arguments\": {\"repo\": \"prometheus/prometheus\", \"query\": \"OOM\", \"state\": \"open\", \"limit\": 30}}, {\"name\": \"send_email\", \"arguments\": {\"to\": \"oncall@example.com\", \"subject\": \"Prometheus OOM 未关闭 Issue 巡检\", \"body\": \"这是 Prometheus 仓库中关键词为 OOM 的未关闭 Issue 巡检结果。请团队及时跟进处理。\"}}]"
+    }
+  ]
+}
